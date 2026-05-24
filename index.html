@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baloğlu Erkek Saç Tasarım Merkezi</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#c9a227;--accent2:#f0c040}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;margin:0}
+
+/* ── VIEWS ── */
+.view{display:none}.view.active{display:block}
+
+/* ── CUSTOMER ── */
+.cust-body{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);min-height:100vh}
+.cust-header{background:rgba(0,0,0,.4);backdrop-filter:blur(10px);padding:20px 0;text-align:center;border-bottom:2px solid var(--accent)}
+.cust-header .ico{font-size:3rem;color:var(--accent)}
+.cust-header h1{color:#fff;font-size:1.6rem;font-weight:700;margin:8px 0 4px}
+.cust-header p{color:rgba(255,255,255,.7);font-size:.9rem}
+.main-c{max-width:860px;margin:30px auto;padding:0 16px 40px}
+
+/* Steps */
+.steps-bar{display:flex;justify-content:center;align-items:center;margin-bottom:32px}
+.s-item{display:flex;flex-direction:column;align-items:center;flex:1;max-width:120px}
+.s-circle{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:700;color:rgba(255,255,255,.5);transition:all .3s;position:relative;z-index:1}
+.s-circle.active{background:var(--accent);border-color:var(--accent);color:#1a1a2e}
+.s-circle.done{background:#28a745;border-color:#28a745;color:#fff}
+.s-label{color:rgba(255,255,255,.5);font-size:.7rem;margin-top:6px;text-align:center;font-weight:500}
+.s-label.active{color:var(--accent);font-weight:700}.s-label.done{color:#28a745}
+.s-conn{flex:1;max-width:60px;height:2px;background:rgba(255,255,255,.2);margin-bottom:28px;transition:background .3s}
+.s-conn.done{background:#28a745}
+
+/* Booking card */
+.book-card{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.card-hdr{background:linear-gradient(135deg,var(--primary),#16213e);padding:24px 28px;color:#fff}
+.card-hdr h2{font-size:1.3rem;font-weight:700;margin-bottom:4px}
+.card-hdr p{font-size:.85rem;opacity:.7}
+.card-bdy{padding:28px}
+
+/* Service grid */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.svc-card{border:2px solid #e0e0e0;border-radius:12px;padding:16px;cursor:pointer;transition:all .25s;text-align:center;position:relative}
+.svc-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.svc-card.sel{border-color:var(--accent);background:#fffbf0}
+.svc-card .chk{position:absolute;top:8px;right:8px;width:22px;height:22px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;opacity:0;transition:opacity .2s}
+.svc-card.sel .chk{opacity:1}
+.svc-ico{font-size:2rem;margin-bottom:8px}
+.svc-nm{font-weight:600;font-size:.9rem}
+.svc-mt{font-size:.75rem;color:#888;margin-top:4px}
+.svc-pr{font-weight:700;color:var(--accent);margin-top:6px}
+
+/* Staff grid */
+.stf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.stf-card{border:2px solid #e0e0e0;border-radius:12px;padding:20px 12px;cursor:pointer;transition:all .25s;text-align:center}
+.stf-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.stf-card.sel{border-color:var(--accent);background:#fffbf0}
+.stf-av{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#0f3460);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.5rem;color:var(--accent);border:3px solid #e0e0e0;transition:border-color .2s}
+.stf-card.sel .stf-av{border-color:var(--accent)}
+.stf-nm{font-weight:600;font-size:.88rem}.stf-tt{font-size:.75rem;color:#888}
+
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dh{font-weight:700;text-align:center;padding:8px;font-size:.78rem;color:#888}
+.cal-d{aspect-ratio:1;border:none;background:transparent;border-radius:8px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#333;font-weight:500}
+.cal-d:disabled{color:#ccc;cursor:not-allowed}
+.cal-d:not(:disabled):hover{background:#f0c040;color:#1a1a2e}
+.cal-d.sel{background:var(--accent);color:#fff;font-weight:700}
+.cal-d.today{border:2px solid var(--accent)}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav h3{font-size:1rem;font-weight:700;text-transform:capitalize}
+.cal-nb{border:none;background:none;font-size:1.2rem;cursor:pointer;color:#555;padding:4px 10px;border-radius:8px}
+.cal-nb:hover{background:#f0f0f0}
+
+/* Slots */
+.slots-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.slot{padding:8px 16px;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:.88rem;font-weight:500;transition:all .2s}
+.slot:hover{border-color:var(--accent);color:var(--accent)}
+.slot.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+/* Form */
+.form-control,.form-select{border:2px solid #e0e0e0;border-radius:10px;padding:12px 16px;font-size:.95rem;transition:border-color .2s}
+.form-control:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+.form-label{font-weight:600;font-size:.88rem;color:#555;margin-bottom:6px}
+
+/* Summary */
+.sum-box{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:12px;padding:20px}
+.sum-item{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid #e0e0e0}
+.sum-item:last-child{border-bottom:none}
+.sum-ico{font-size:1.1rem;color:var(--accent);width:20px;text-align:center;flex-shrink:0}
+.sum-lb{font-size:.75rem;color:#888;display:block}
+.sum-vl{font-weight:600;font-size:.92rem}
+
+/* Buttons */
+.btn-go{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#1a1a2e;font-weight:700;padding:14px 32px;border-radius:12px;font-size:1rem;cursor:pointer;transition:all .2s;width:100%}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(201,162,39,.4)}
+.btn-go:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-bk{background:transparent;border:2px solid #ddd;color:#666;font-weight:600;padding:12px 24px;border-radius:12px;cursor:pointer;transition:all .2s}
+.btn-bk:hover{border-color:#999;color:#333}
+
+/* Success */
+.success-pg{text-align:center;padding:40px 20px}
+.success-ico{width:100px;height:100px;background:linear-gradient(135deg,#28a745,#20c997);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 24px;color:#fff}
+
+/* Toast */
+.toast-c{position:fixed;top:20px;right:20px;z-index:9999}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── ADMIN ── */
+.adm-body{background:#f0f2f5;min-height:100vh}
+.login-sc{min-height:100vh;background:linear-gradient(135deg,#1a1a2e,#0f3460);display:flex;align-items:center;justify-content:center}
+.login-bx{background:#fff;border-radius:20px;padding:48px 40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-bx .logo{font-size:3rem;color:var(--accent);margin-bottom:8px}
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--primary);color:#fff;flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:100}
+.sb-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+.sb-logo .ico{font-size:2rem;color:var(--accent)}
+.sb-logo h2{font-size:.9rem;font-weight:700;margin:8px 0 2px;line-height:1.3}
+.sb-logo p{font-size:.75rem;opacity:.5;margin:0}
+.nav-sec{padding:16px 12px 0}
+.nav-sec-t{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;opacity:.4;padding:0 8px;margin-bottom:6px}
+.nav-it{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;cursor:pointer;font-size:.88rem;font-weight:500;color:rgba(255,255,255,.7);transition:all .2s;margin-bottom:2px;text-decoration:none}
+.nav-it:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-it.active{background:var(--accent);color:#1a1a2e;font-weight:700}
+.sb-bottom{padding:16px 12px;margin-top:auto;border-top:1px solid rgba(255,255,255,.1)}
+.badge-p{margin-left:auto;background:#dc3545;color:#fff;font-size:.7rem;padding:2px 7px;border-radius:20px;font-weight:700}
+.main-c2{margin-left:260px;flex:1}
+.topbar{background:#fff;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e0e0;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:1.2rem;font-weight:700;color:#1a1a2e;margin:0}
+.pg{padding:28px}
+.sec{display:none}.sec.active{display:block}
+.stat-c{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.stat-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.stat-v{font-size:2rem;font-weight:800;color:#1a1a2e;line-height:1}
+.stat-l{font-size:.78rem;color:#888;margin-top:4px}
+.dt{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden}
+.dt-hdr{padding:20px 24px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dt-hdr h3{font-size:1rem;font-weight:700;margin:0}
+.dt table{width:100%;border-collapse:collapse}
+.dt th{padding:12px 20px;font-size:.73rem;text-transform:uppercase;letter-spacing:.5px;color:#888;font-weight:600;background:#fafafa;border-bottom:1px solid #f0f0f0}
+.dt td{padding:14px 20px;font-size:.88rem;border-bottom:1px solid #f8f8f8;vertical-align:middle}
+.dt tr:hover td{background:#fafafa}
+.bs{padding:4px 10px;border-radius:20px;font-size:.73rem;font-weight:600}
+.bp{background:#fff3cd;color:#856404}
+.ba{background:#d1f2eb;color:#0e7c5b}
+.br{background:#fde8e8;color:#9b1c1c}
+.bc{background:#f0f0f0;color:#666}
+.btn-ap{background:#28a745;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-ap:hover{background:#218838}
+.btn-rj{background:#dc3545;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer}
+.btn-rj:hover{background:#c82333}
+.btn-wa{background:#25d366;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer}
+.btn-gold{background:var(--accent);color:#1a1a2e;border:none;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-gold:hover{background:var(--accent2)}
+.empty{text-align:center;padding:60px 20px;color:#bbb}
+.empty i{font-size:3.5rem;display:block;margin-bottom:12px}
+.flt{display:flex;gap:10px;flex-wrap:wrap}
+.flt .form-select,.flt .form-control{padding:8px 12px;font-size:.85rem;min-width:130px}
+.ph-link{color:#25d366;text-decoration:none;font-weight:600}
+.ph-link:hover{text-decoration:underline}
+.days-t td,.days-t th{vertical-align:middle;padding:10px 12px;font-size:.88rem}
+.tgl{width:46px;height:24px;position:relative;display:inline-block}
+.tgl input{opacity:0;width:0;height:0}
+.tgl-sl{position:absolute;inset:0;background:#ccc;border-radius:24px;cursor:pointer;transition:.3s}
+.tgl-sl:before{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;left:3px;top:3px;transition:.3s}
+input:checked+.tgl-sl{background:#28a745}
+input:checked+.tgl-sl:before{transform:translateX(22px)}
+.wa-st{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:600}
+.wa-ok{background:#d1f2eb;color:#0e7c5b}
+.wa-no{background:#fde8e8;color:#9b1c1c}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main-c2{margin-left:0}.pg{padding:16px}.svc-grid{grid-template-columns:repeat(2,1fr)}.stf-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ CUSTOMER VIEW ═══════════════ -->
+<div id="viewCustomer" class="view active cust-body">
+
+<div class="cust-header">
+  <div class="ico"><i class="bi bi-scissors"></i></div>
+  <h1 id="c-shopName">Baloğlu Erkek Saç Tasarım Merkezi</h1>
+  <p id="c-shopSub">Online Randevu Sistemi</p>
+</div>
+
+<div class="main-c">
+  <!-- Steps -->
+  <div class="steps-bar" id="stepsBar">
+    <div class="s-item"><div class="s-circle active" id="sc1">1</div><div class="s-label active" id="sl1">Hizmet</div></div>
+    <div class="s-conn" id="conn1"></div>
+    <div class="s-item"><div class="s-circle" id="sc2">2</div><div class="s-label" id="sl2">Berber</div></div>
+    <div class="s-conn" id="conn2"></div>
+    <div class="s-item"><div class="s-circle" id="sc3">3</div><div class="s-label" id="sl3">Tarih</div></div>
+    <div class="s-conn" id="conn3"></div>
+    <div class="s-item"><div class="s-circle" id="sc4">4</div><div class="s-label" id="sl4">Saat</div></div>
+    <div class="s-conn" id="conn4"></div>
+    <div class="s-item"><div class="s-circle" id="sc5">5</div><div class="s-label" id="sl5">Bilgi</div></div>
+  </div>
+
+  <div class="book-card">
+    <!-- Step 1 -->
+    <div id="p1"><div class="card-hdr"><h2><i class="bi bi-scissors me-2"></i>Hizmet Seçin</h2><p>Almak istediğiniz hizmeti seçin</p></div>
+    <div class="card-bdy"><div class="svc-grid" id="svcGrid"></div>
+    <div class="mt-4"><button class="btn-go" id="n1" disabled onclick="goStep(2)">Devam Et <i class="bi bi-arrow-right ms-2"></i></button></div></div></div>
+
+    <!-- Step 2 -->
+    <div id="p2" style="display:none"><div class="card-hdr"><h2><i class="bi bi-person me-2"></i>Berber Seçin</h2><p>Hizmet alacağınız berberi seçin</p></div>
+    <div class="card-bdy"><div class="stf-grid" id="stfGrid"></div>
+    <div class="d-flex gap-3 mt-4"><button class="btn-bk" onclick="goStep(1)"><i class="bi bi-arrow-left me-1"></i>Geri</button>
+    <button class="btn-go" id="n2" disabled onclick="goStep(3)" style="flex:1">Devam Et <i class="bi bi-arrow-right ms-2"></i></button></div></div></div>
+
+    <!-- Step 3 -->
+    <div id="p3" style="display:none"><div class="card-hdr"><h2><i class="bi bi-calendar3 me-2"></i>Tarih Seçin</h2><p>Randevu tarihinizi seçin</p></div>
+    <div class="card-bdy">
+      <div class="cal-nav"><button class="cal-nb" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+      <h3 id="calTitle"></h3><button class="cal-nb" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="d-flex gap-3 mt-4"><button class="btn-bk" onclick="goStep(2)"><i class="bi bi-arrow-left me-1"></i>Geri</button>
+      <button class="btn-go" id="n3" disabled onclick="goStep(4)" style="flex:1">Devam Et <i class="bi bi-arrow-right ms-2"></i></button></div></div></div>
+
+    <!-- Step 4 -->
+    <div id="p4" style="display:none"><div class="card-hdr"><h2><i class="bi bi-clock me-2"></i>Saat Seçin</h2><p id="slotLbl">Tarih seçildi</p></div>
+    <div class="card-bdy"><div id="slotsWrap"><div class="text-center py-4"><div class="spinner-border text-warning"></div></div></div>
+    <div class="d-flex gap-3 mt-4"><button class="btn-bk" onclick="goStep(3)"><i class="bi bi-arrow-left me-1"></i>Geri</button>
+    <button class="btn-go" id="n4" disabled onclick="goStep(5)" style="flex:1">Devam Et <i class="bi bi-arrow-right ms-2"></i></button></div></div></div>
+
+    <!-- Step 5 -->
+    <div id="p5" style="display:none"><div class="card-hdr"><h2><i class="bi bi-person-circle me-2"></i>Bilgileriniz</h2><p>Formu doldurun ve randevunuzu tamamlayın</p></div>
+    <div class="card-bdy">
+      <div class="sum-box mb-4" id="sumBox"></div>
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Ad Soyad *</label><input type="text" class="form-control" id="cName" placeholder="Ahmet Yılmaz"></div>
+        <div class="col-12"><label class="form-label">Telefon *</label>
+          <div class="input-group"><span class="input-group-text" style="border-radius:10px 0 0 10px;border:2px solid #e0e0e0;border-right:none;background:#f8f9fa;font-weight:600">🇹🇷 +90</span>
+          <input type="tel" class="form-control" id="cPhone" placeholder="5XX XXX XX XX" style="border-radius:0 10px 10px 0"></div>
+          <small class="text-muted">Onay mesajı bu numaraya gönderilecek</small></div>
+        <div class="col-12"><label class="form-label">Not (isteğe bağlı)</label><textarea class="form-control" id="cNote" rows="2" placeholder="Özel isteğiniz..."></textarea></div>
+      </div>
+      <div class="d-flex gap-3 mt-4"><button class="btn-bk" onclick="goStep(4)"><i class="bi bi-arrow-left me-1"></i>Geri</button>
+      <button class="btn-go" id="subBtn" onclick="submitAppt()" style="flex:1"><i class="bi bi-check-circle me-2"></i>Randevu Al</button></div>
+    </div></div>
+
+    <!-- Success -->
+    <div id="pSuccess" style="display:none"><div class="card-bdy"><div class="success-pg">
+      <div class="success-ico"><i class="bi bi-check-lg"></i></div>
+      <h2 style="font-size:1.6rem;font-weight:700;color:#1a1a2e;margin-bottom:12px">Randevunuz Alındı!</h2>
+      <p class="mb-4" style="color:#666">Dükkan sahibi onayladığında WhatsApp mesajı alacaksınız.</p>
+      <div class="sum-box mb-4" id="successSum"></div>
+      <button class="btn-go" onclick="resetBooking()"><i class="bi bi-plus-circle me-2"></i>Yeni Randevu Al</button>
+    </div></div></div>
+  </div>
+
+  <div class="text-center mt-4">
+    <p style="color:rgba(255,255,255,.6);font-size:.85rem">
+      <i class="bi bi-telephone me-1"></i><span id="c-phone"></span>
+      &nbsp;|&nbsp;<i class="bi bi-geo-alt me-1"></i><span id="c-addr"></span>
+    </p>
+    <p style="color:rgba(255,255,255,.4);font-size:.78rem;margin-top:8px">
+      <a href="#" onclick="showView('admin')" style="color:rgba(255,255,255,.4);text-decoration:none">
+        <i class="bi bi-gear me-1"></i>Admin Girişi
+      </a>
+    </p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ ADMIN VIEW ═══════════════════ -->
+<div id="viewAdmin" class="view adm-body">
+
+  <!-- Login -->
+  <div id="loginScreen" class="login-sc">
+    <div class="login-bx">
+      <div class="logo"><i class="bi bi-scissors"></i></div>
+      <h1 style="font-size:1.4rem;font-weight:700;color:#1a1a2e;margin-bottom:4px">Baloğlu Admin Paneli</h1>
+      <p style="color:#888;font-size:.9rem;margin-bottom:28px">Şifrenizi girin</p>
+      <div class="mb-3 text-start"><label class="form-label">Şifre</label>
+        <input type="password" class="form-control" id="loginPw" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+      <div id="loginErr" class="text-danger small mb-3" style="display:none">Şifre hatalı</div>
+      <button class="btn-gold w-100" onclick="adminLogin()"><i class="bi bi-lock-fill me-2"></i>Giriş Yap</button>
+      <p class="mt-3" style="color:#aaa;font-size:.8rem">Varsayılan şifre: <strong>admin123</strong></p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="adminApp" class="app-layout" style="display:none">
+    <aside class="sidebar" id="adSidebar">
+      <div class="sb-logo"><div class="ico"><i class="bi bi-scissors"></i></div>
+        <h2>Baloğlu Erkek Saç<br>Tasarım Merkezi</h2><p>Admin Paneli</p></div>
+      <div class="nav-sec"><div class="nav-sec-t">Ana Menü</div>
+        <a class="nav-it active" onclick="showSec('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a class="nav-it" onclick="showSec('appts')"><i class="bi bi-calendar-check"></i> Randevular <span class="badge-p" id="pendBadge" style="display:none">0</span></a>
+        <a class="nav-it" onclick="showSec('today')"><i class="bi bi-calendar-day"></i> Bugün</a>
+      </div>
+      <div class="nav-sec"><div class="nav-sec-t">Yönetim</div>
+        <a class="nav-it" onclick="showSec('staff')"><i class="bi bi-people"></i> Personel</a>
+        <a class="nav-it" onclick="showSec('services')"><i class="bi bi-scissors"></i> Hizmetler</a>
+        <a class="nav-it" onclick="showSec('hours')"><i class="bi bi-clock"></i> Çalışma Saatleri</a>
+        <a class="nav-it" onclick="showSec('wa')"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="nav-it" onclick="showSec('settings')"><i class="bi bi-gear"></i> Ayarlar</a>
+      </div>
+      <div class="sb-bottom">
+        <a class="nav-it" onclick="showView('customer')"><i class="bi bi-eye"></i> Siteyi Gör</a>
+        <a class="nav-it" onclick="adminLogout()"><i class="bi bi-box-arrow-right"></i> Çıkış</a>
+      </div>
+    </aside>
+
+    <div class="main-c2">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm btn-light d-md-none" onclick="document.getElementById('adSidebar').classList.toggle('open')"><i class="bi bi-list fs-5"></i></button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="wa-st wa-no" id="waTopbar"><i class="bi bi-whatsapp"></i> <span>Bağlı Değil</span></div>
+      </div>
+      <div class="pg">
+
+        <!-- Dashboard -->
+        <div id="sec-dashboard" class="sec active">
+          <div class="row g-4 mb-4">
+            <div class="col-6 col-md-3"><div class="stat-c"><div class="stat-ico mb-2" style="background:#fff3cd"><i class="bi bi-hourglass-split" style="color:#856404"></i></div><div class="stat-v" id="st-pending">0</div><div class="stat-l">Bekleyen</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-c"><div class="stat-ico mb-2" style="background:#d1f2eb"><i class="bi bi-calendar-check" style="color:#0e7c5b"></i></div><div class="stat-v" id="st-today">0</div><div class="stat-l">Bugün Toplam</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-c"><div class="stat-ico mb-2" style="background:#e0e7ff"><i class="bi bi-check-circle" style="color:#4f46e5"></i></div><div class="stat-v" id="st-approved">0</div><div class="stat-l">Bugün Onaylı</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-c"><div class="stat-ico mb-2" style="background:#fce7f3"><i class="bi bi-calendar-week" style="color:#be185d"></i></div><div class="stat-v" id="st-total">0</div><div class="stat-l">Toplam Kayıt</div></div></div>
+          </div>
+          <div class="dt"><div class="dt-hdr"><h3><i class="bi bi-hourglass text-warning me-2"></i>Bekleyen Randevular</h3><button class="btn-gold" onclick="showSec('appts')">Tümünü Gör</button></div>
+          <div id="dashRecent"></div></div>
+        </div>
+
+        <!-- All Appointments -->
+        <div id="sec-appts" class="sec">
+          <div class="dt"><div class="dt-hdr"><h3>Tüm Randevular</h3>
+            <div class="flt">
+              <select class="form-select" id="fStatus" onchange="loadAppts()"><option value="">Tüm Durumlar</option><option value="pending">Bekleyen</option><option value="approved">Onaylı</option><option value="rejected">Reddedildi</option><option value="cancelled">İptal</option></select>
+              <input type="date" class="form-control" id="fDate" onchange="loadAppts()">
+              <button class="btn-gold" onclick="fStatus.value='';fDate.value='';loadAppts()">Temizle</button>
+            </div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Müşteri</th><th>Tel</th><th>Hizmet</th><th>Personel</th><th>Tarih</th><th>Saat</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="apptsBody"></tbody></table>
+          <div id="apptsEmpty" class="empty" style="display:none"><i class="bi bi-calendar-x"></i>Kayıt bulunamadı</div></div></div>
+        </div>
+
+        <!-- Today -->
+        <div id="sec-today" class="sec">
+          <div class="dt"><div class="dt-hdr"><h3><i class="bi bi-calendar-day me-2"></i>Bugünün Randevuları</h3><span id="todayLbl" class="text-muted small"></span></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Saat</th><th>Müşteri</th><th>Tel</th><th>Hizmet</th><th>Personel</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="todayBody"></tbody></table>
+          <div id="todayEmpty" class="empty" style="display:none"><i class="bi bi-calendar-x"></i>Bugün randevu yok</div></div></div>
+        </div>
+
+        <!-- Staff -->
+        <div id="sec-staff" class="sec">
+          <div class="dt"><div class="dt-hdr"><h3>Personel</h3><button class="btn-gold" onclick="openStaffModal()"><i class="bi bi-plus me-1"></i>Ekle</button></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>İsim</th><th>Unvan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="staffBody"></tbody></table></div></div>
+        </div>
+
+        <!-- Services -->
+        <div id="sec-services" class="sec">
+          <div class="dt"><div class="dt-hdr"><h3>Hizmetler</h3><button class="btn-gold" onclick="openSvcModal()"><i class="bi bi-plus me-1"></i>Ekle</button></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Hizmet</th><th>Süre</th><th>Ücret</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="svcBody"></tbody></table></div></div>
+        </div>
+
+        <!-- Hours -->
+        <div id="sec-hours" class="sec">
+          <div class="dt"><div class="dt-hdr"><h3>Çalışma Saatleri</h3></div>
+          <div class="p-4"><table class="days-t w-100"><thead><tr><th>Gün</th><th>Açılış</th><th>Kapanış</th><th>Kapalı</th></tr></thead><tbody id="hoursBody"></tbody></table>
+          <button class="btn-gold mt-4" onclick="saveHours()"><i class="bi bi-save me-2"></i>Kaydet</button></div></div>
+        </div>
+
+        <!-- WhatsApp -->
+        <div id="sec-wa" class="sec">
+          <div class="row g-4"><div class="col-md-6"><div class="dt p-4">
+            <h3 class="mb-3"><i class="bi bi-whatsapp text-success me-2"></i>WhatsApp Bağlantısı</h3>
+            <div class="wa-st wa-no mb-3"><i class="bi bi-x-circle"></i> Bu demo versiyonda WhatsApp devre dışı</div>
+            <div class="alert alert-info small">
+              <strong>Gerçek sistemde:</strong> <code>npm start</code> komutunu çalıştırınca terminalde QR kodu çıkar. WhatsApp → Bağlı Cihazlar → Cihaz Bağla → QR okut. Bir kez bağlayınca her onayda otomatik mesaj gider.
+            </div>
+          </div></div>
+          <div class="col-md-6"><div class="dt p-4">
+            <h3 class="mb-3">Manuel Gönderim</h3>
+            <p class="text-muted small">Randevu onaylarken "WhatsApp Gönder" butonu çıkar. WA bağlı değilse bu buton, hazır mesajla WhatsApp Web'i açar — tek tıkla gönderebilirsiniz.</p>
+          </div></div></div>
+        </div>
+
+        <!-- Settings -->
+        <div id="sec-settings" class="sec">
+          <div class="row g-4">
+            <div class="col-md-8"><div class="dt p-4"><h3 class="mb-4">Dükkan Ayarları</h3>
+              <div class="row g-3">
+                <div class="col-12"><label class="form-label">Dükkan Adı</label><input type="text" class="form-control" id="set-shop_name"></div>
+                <div class="col-md-6"><label class="form-label">Telefon</label><input type="text" class="form-control" id="set-shop_phone"></div>
+                <div class="col-md-6"><label class="form-label">Varsayılan Seans (dk)</label>
+                  <select class="form-select" id="set-slot_duration"><option value="15">15 dk</option><option value="20">20 dk</option><option value="30">30 dk</option><option value="45">45 dk</option><option value="60">60 dk</option></select></div>
+                <div class="col-12"><label class="form-label">Adres</label><textarea class="form-control" id="set-shop_address" rows="2"></textarea></div>
+                <div class="col-12"><label class="form-label">Kaç gün öncesi randevu alınabilsin</label><input type="number" class="form-control" id="set-advance_booking_days" min="1" max="90"></div>
+              </div>
+              <button class="btn-gold mt-4" onclick="saveSettings()"><i class="bi bi-save me-2"></i>Kaydet</button></div></div>
+            <div class="col-md-4"><div class="dt p-4"><h3 class="mb-4">Şifre Değiştir</h3>
+              <div class="mb-3"><label class="form-label">Mevcut Şifre</label><input type="password" class="form-control" id="pw1"></div>
+              <div class="mb-3"><label class="form-label">Yeni Şifre</label><input type="password" class="form-control" id="pw2"></div>
+              <div class="mb-3"><label class="form-label">Tekrar</label><input type="password" class="form-control" id="pw3"></div>
+              <button class="btn-gold w-100" onclick="changePass()"><i class="bi bi-lock me-2"></i>Güncelle</button></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="apModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content" style="border-radius:16px;border:none">
+    <div class="modal-header" style="background:var(--primary);color:#fff;border-radius:16px 16px 0 0">
+      <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Randevu Onayla</h5>
+      <button type="button" class="btn-close" style="filter:invert(1)" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+      <div id="apDetail" class="mb-3"></div>
+      <label class="form-label">Müşteriye Not (isteğe bağlı)</label>
+      <textarea class="form-control" id="apNote" rows="3" placeholder="Örn: Lütfen 5 dk erken gelin..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+      <button class="btn btn-success" onclick="confirmApprove()"><i class="bi bi-check-circle me-1"></i>Onayla & WhatsApp Gönder</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rjModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content" style="border-radius:16px;border:none">
+    <div class="modal-header" style="background:#dc3545;color:#fff;border-radius:16px 16px 0 0">
+      <h5 class="modal-title"><i class="bi bi-x-circle me-2"></i>Randevu Reddet</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Red Sebebi (isteğe bağlı)</label>
+      <textarea class="form-control" id="rjNote" rows="3" placeholder="Örn: Belirtilen saat dolu..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+      <button class="btn btn-danger" onclick="confirmReject()"><i class="bi bi-x-circle me-1"></i>Reddet</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- Staff Modal -->
+<div class="modal fade" id="stfModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content" style="border-radius:16px;border:none">
+    <div class="modal-header" style="background:var(--primary);color:#fff;border-radius:16px 16px 0 0">
+      <h5 class="modal-title" id="stfModalT">Personel Ekle</h5>
+      <button class="btn-close" style="filter:invert(1)" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="stfId">
+      <div class="mb-3"><label class="form-label">İsim *</label><input type="text" class="form-control" id="stfName" placeholder="Ahmet Usta"></div>
+      <div class="mb-3"><label class="form-label">Unvan</label><input type="text" class="form-control" id="stfTitle" placeholder="Berber"></div>
+      <div class="mb-3"><label class="form-label">Durum</label><select class="form-select" id="stfActive"><option value="1">Aktif</option><option value="0">Pasif</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button class="btn-gold" onclick="saveStaff()">Kaydet</button></div>
+  </div></div>
+</div>
+
+<!-- Service Modal -->
+<div class="modal fade" id="svcModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content" style="border-radius:16px;border:none">
+    <div class="modal-header" style="background:var(--primary);color:#fff;border-radius:16px 16px 0 0">
+      <h5 class="modal-title" id="svcModalT">Hizmet Ekle</h5>
+      <button class="btn-close" style="filter:invert(1)" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="svcId">
+      <div class="mb-3"><label class="form-label">Hizmet Adı *</label><input type="text" class="form-control" id="svcName" placeholder="Saç Kesimi"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-6"><label class="form-label">Süre (dk)</label><input type="number" class="form-control" id="svcDur" value="30" min="5" step="5"></div>
+        <div class="col-6"><label class="form-label">Ücret (₺)</label><input type="number" class="form-control" id="svcPrc" value="0" min="0" step="10"></div>
+      </div>
+      <div class="mb-3"><label class="form-label">Durum</label><select class="form-select" id="svcActive"><option value="1">Aktif</option><option value="0">Pasif</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button class="btn-gold" onclick="saveSvc()">Kaydet</button></div>
+  </div></div>
+</div>
+
+<div id="toastC" class="toast-c"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ═══════════════ DATA STORE ═══════════════
+const DAYS_TR = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const SVCICONS = ['✂️','🪒','💈','🚿','💨','✂️','👁️','⭐'];
+
+let db = {
+  settings: { shop_name:'Baloğlu Erkek Saç Tasarım Merkezi', shop_phone:'05XX XXX XX XX', shop_address:'Adres girilmemiş', admin_password:'admin123', slot_duration:'30', advance_booking_days:'30' },
+  staff: [{id:1,name:'Ahmet Usta',title:'Baş Berber',active:true},{id:2,name:'Mehmet Usta',title:'Berber',active:true},{id:3,name:'Ali Usta',title:'Berber',active:true},{id:4,name:'Hasan Usta',title:'Berber',active:true}],
+  services: [
+    {id:1,name:'Saç Kesimi',duration:30,price:150,active:true,sort_order:1},
+    {id:2,name:'Sakal Düzeltme',duration:20,price:100,active:true,sort_order:2},
+    {id:3,name:'Saç + Sakal',duration:45,price:220,active:true,sort_order:3},
+    {id:4,name:'Saç Yıkama',duration:15,price:80,active:true,sort_order:4},
+    {id:5,name:'Fön',duration:20,price:100,active:true,sort_order:5},
+    {id:6,name:'Ense Tıraşı',duration:10,price:60,active:true,sort_order:6},
+    {id:7,name:'Kaş Alma',duration:10,price:50,active:true,sort_order:7},
+    {id:8,name:'Komple Bakım',duration:75,price:350,active:true,sort_order:8}
+  ],
+  working_hours: [
+    {day:0,open:'10:00',close:'18:00',closed:true},
+    {day:1,open:'09:00',close:'20:00',closed:false},
+    {day:2,open:'09:00',close:'20:00',closed:false},
+    {day:3,open:'09:00',close:'20:00',closed:false},
+    {day:4,open:'09:00',close:'20:00',closed:false},
+    {day:5,open:'09:00',close:'20:00',closed:false},
+    {day:6,open:'09:00',close:'18:00',closed:false}
+  ],
+  appointments: [],
+  _nextId: 1
+};
+
+// Load from localStorage if exists
+try{ const s=localStorage.getItem('baloglu_db'); if(s){ db=JSON.parse(s); } }catch(e){}
+function saveDB(){ try{ localStorage.setItem('baloglu_db',JSON.stringify(db)); }catch(e){} }
+
+// ═══════════════ VIEW ROUTING ═══════════════
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById(v==='admin'?'viewAdmin':'viewCustomer').classList.add('active');
+  if(v==='admin') initAdmin();
+  if(v==='customer') initCustomer();
+}
+
+// ═══════════════ CUSTOMER ═══════════════
+let bk = {serviceId:null,staffId:null,date:null,time:null};
+let calY, calM;
+
+function initCustomer(){
+  document.getElementById('c-shopName').textContent=db.settings.shop_name;
+  document.getElementById('c-phone').textContent=db.settings.shop_phone;
+  document.getElementById('c-addr').textContent=db.settings.shop_address;
+  const now=new Date(); calY=now.getFullYear(); calM=now.getMonth();
+  renderSvc();
+}
+
+function renderSvc(){
+  const g=document.getElementById('svcGrid');
+  g.innerHTML=db.services.filter(s=>s.active).sort((a,b)=>a.sort_order-b.sort_order).map((s,i)=>`
+    <div class="svc-card" onclick="selSvc(${s.id})" id="svc-${s.id}">
+      <div class="chk"><i class="bi bi-check"></i></div>
+      <div class="svc-ico">${SVCICONS[i%SVCICONS.length]}</div>
+      <div class="svc-nm">${esc(s.name)}</div>
+      <div class="svc-mt"><i class="bi bi-clock me-1"></i>${s.duration} dk</div>
+      <div class="svc-pr">₺${s.price}</div>
+    </div>`).join('');
+}
+
+function selSvc(id){ bk.serviceId=id; document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel')); document.getElementById('svc-'+id).classList.add('sel'); document.getElementById('n1').disabled=false; }
+
+function renderStf(){
+  const g=document.getElementById('stfGrid');
+  const any=`<div class="stf-card" onclick="selStf(null)" id="stf-any"><div class="stf-av" style="background:linear-gradient(135deg,#2c3e50,#34495e)"><i class="bi bi-shuffle"></i></div><div class="stf-nm">Fark Etmez</div><div class="stf-tt">İlk müsait berber</div></div>`;
+  g.innerHTML=any+db.staff.filter(s=>s.active).map(s=>`
+    <div class="stf-card" onclick="selStf(${s.id})" id="stf-${s.id}">
+      <div class="stf-av"><i class="bi bi-person"></i></div>
+      <div class="stf-nm">${esc(s.name)}</div><div class="stf-tt">${esc(s.title||'Berber')}</div>
+    </div>`).join('');
+}
+
+function selStf(id){ bk.staffId=id; document.querySelectorAll('.stf-card').forEach(c=>c.classList.remove('sel')); document.getElementById(id===null?'stf-any':'stf-'+id).classList.add('sel'); document.getElementById('n2').disabled=false; }
+
+function changeMonth(d){ calM+=d; if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;} renderCal(); }
+
+function renderCal(){
+  const now=new Date(); const maxD=new Date(); maxD.setDate(maxD.getDate()+parseInt(db.settings.advance_booking_days||30));
+  document.getElementById('calTitle').textContent=MONTHS_TR[calM]+' '+calY;
+  const g=document.getElementById('calGrid');
+  let html=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  let fd=new Date(calY,calM,1).getDay(); fd=fd===0?6:fd-1;
+  const dim=new Date(calY,calM+1,0).getDate();
+  for(let i=0;i<fd;i++) html+='<div></div>';
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(calY,calM,d); const ds=fmtDate(dt);
+    const dow=dt.getDay(); const wh=db.working_hours.find(h=>h.day===dow);
+    const off=wh&&wh.closed; const past=dt<new Date(now.getFullYear(),now.getMonth(),now.getDate()); const fut=dt>maxD;
+    const isToday=ds===fmtDate(now); const isSel=ds===bk.date;
+    let cls='cal-d'+(isToday?' today':'')+(isSel?' sel':'');
+    html+=`<button class="${cls}" ${off||past||fut?'disabled':''} onclick="selDate('${ds}')">${d}</button>`;
+  }
+  g.innerHTML=html;
+}
+
+function fmtDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function selDate(ds){ bk.date=ds; bk.time=null; renderCal(); document.getElementById('n3').disabled=false; }
+
+function loadSlots(){
+  const wrap=document.getElementById('slotsWrap');
+  const svc=db.services.find(s=>s.id===bk.serviceId);
+  const dt=new Date(bk.date+'T00:00:00');
+  document.getElementById('slotLbl').textContent=dt.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('n4').disabled=true;
+  const dur=svc?svc.duration:parseInt(db.settings.slot_duration||30);
+  const dow=dt.getDay(); const wh=db.working_hours.find(h=>h.day===dow);
+  if(!wh||wh.closed){ wrap.innerHTML='<div class="empty"><i class="bi bi-x-circle"></i>Bu gün kapalı</div>'; return; }
+  const [sh,sm]=wh.open.split(':').map(Number); const [eh,em]=wh.close.split(':').map(Number);
+  const endM=eh*60+em; let cur=sh*60+sm; const slots=[];
+  while(cur+dur<=endM){
+    const t=String(Math.floor(cur/60)).padStart(2,'0')+':'+String(cur%60).padStart(2,'0');
+    const taken=db.appointments.some(a=>a.date===bk.date&&a.time===t&&(bk.staffId==null||a.staff_id==bk.staffId)&&a.status!=='rejected'&&a.status!=='cancelled');
+    if(!taken) slots.push(t);
+    cur+=dur;
+  }
+  if(!slots.length){ wrap.innerHTML='<div class="empty"><i class="bi bi-calendar-x"></i>Bu tarihte müsait saat yok. Başka gün seçin.</div>'; return; }
+  wrap.innerHTML='<div class="slots-wrap">'+slots.map(t=>`<button class="slot" onclick="selTime('${t}')" id="slot-${t.replace(':','-')}">${t}</button>`).join('')+'</div>';
+}
+
+function selTime(t){ bk.time=t; document.querySelectorAll('.slot').forEach(b=>b.classList.remove('sel')); document.getElementById('slot-'+t.replace(':','-')).classList.add('sel'); document.getElementById('n4').disabled=false; }
+
+function buildSum(cid){
+  const svc=db.services.find(s=>s.id===bk.serviceId); const stf=db.staff.find(s=>s.id===bk.staffId);
+  const dt=new Date(bk.date+'T00:00:00'); const ds=dt.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById(cid).innerHTML=`
+    <div class="sum-item"><span class="sum-ico">✂️</span><div><span class="sum-lb">Hizmet</span><span class="sum-vl">${svc?svc.name+' — ₺'+svc.price:'-'}</span></div></div>
+    <div class="sum-item"><span class="sum-ico">👤</span><div><span class="sum-lb">Berber</span><span class="sum-vl">${stf?stf.name:'İlk müsait berber'}</span></div></div>
+    <div class="sum-item"><span class="sum-ico">📅</span><div><span class="sum-lb">Tarih</span><span class="sum-vl">${ds}</span></div></div>
+    <div class="sum-item"><span class="sum-ico">🕐</span><div><span class="sum-lb">Saat</span><span class="sum-vl">${bk.time}</span></div></div>
+    ${svc?`<div class="sum-item"><span class="sum-ico">⏱️</span><div><span class="sum-lb">Süre</span><span class="sum-vl">~${svc.duration} dakika</span></div></div>`:''}`;
+}
+
+function goStep(s){
+  for(let i=1;i<=5;i++) document.getElementById('p'+i).style.display=i===s?'block':'none';
+  document.getElementById('pSuccess').style.display='none';
+  for(let i=1;i<=5;i++){
+    const c=document.getElementById('sc'+i),l=document.getElementById('sl'+i);
+    if(i<s){c.className='s-circle done';c.innerHTML='<i class="bi bi-check"></i>';l.className='s-label done';}
+    else if(i===s){c.className='s-circle active';c.textContent=i;l.className='s-label active';}
+    else{c.className='s-circle';c.textContent=i;l.className='s-label';}
+    if(i<=4) document.getElementById('conn'+i).className='s-conn'+(i<s?' done':'');
+  }
+  if(s===2) renderStf();
+  if(s===3) renderCal();
+  if(s===4) loadSlots();
+  if(s===5) buildSum('sumBox');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitAppt(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const note=document.getElementById('cNote').value.trim();
+  if(!name){ toast('Lütfen adınızı girin','danger'); return; }
+  if(!phone||phone.replace(/\D/g,'').length<10){ toast('Geçerli telefon numarası girin','danger'); return; }
+  const conflict=db.appointments.some(a=>a.date===bk.date&&a.time===bk.time&&(bk.staffId==null||a.staff_id==bk.staffId)&&a.status!=='rejected'&&a.status!=='cancelled');
+  if(conflict){ toast('Bu saat dolu, başka saat seçin','danger'); return; }
+  const id=db._nextId++;
+  db.appointments.push({ id, customer_name:name, customer_phone:phone, staff_id:bk.staffId, service_id:bk.serviceId, date:bk.date, time:bk.time, notes:note, status:'pending', whatsapp_sent:false, created_at:new Date().toISOString() });
+  saveDB();
+  for(let i=1;i<=5;i++) document.getElementById('p'+i).style.display='none';
+  document.getElementById('pSuccess').style.display='block';
+  document.getElementById('stepsBar').style.display='none';
+  buildSum('successSum');
+}
+
+function resetBooking(){ bk={serviceId:null,staffId:null,date:null,time:null}; document.getElementById('stepsBar').style.display='flex'; document.getElementById('cName').value=''; document.getElementById('cPhone').value=''; document.getElementById('cNote').value=''; goStep(1); renderSvc(); }
+
+// ═══════════════ ADMIN ═══════════════
+let adminLogged=false, currentApId=null, currentRjId=null;
+
+function adminLogin(){
+  const pw=document.getElementById('loginPw').value;
+  if(pw===db.settings.admin_password){ adminLogged=true; document.getElementById('loginScreen').style.display='none'; document.getElementById('adminApp').style.display='flex'; loadDash(); loadSettings(); }
+  else{ document.getElementById('loginErr').style.display='block'; }
+}
+function adminLogout(){ adminLogged=false; document.getElementById('loginScreen').style.display='flex'; document.getElementById('adminApp').style.display='none'; }
+function initAdmin(){ if(adminLogged){ document.getElementById('loginScreen').style.display='none'; document.getElementById('adminApp').style.display='flex'; } }
+
+function showSec(name){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-it').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const titles={dashboard:'Dashboard',appts:'Tüm Randevular',today:'Bugün',staff:'Personel',services:'Hizmetler',hours:'Çalışma Saatleri',wa:'WhatsApp',settings:'Ayarlar'};
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+  if(name==='dashboard') loadDash();
+  else if(name==='appts') loadAppts();
+  else if(name==='today') loadToday();
+  else if(name==='staff') loadStaff();
+  else if(name==='services') loadSvcs();
+  else if(name==='hours') loadHours();
+  else if(name==='settings') loadSettings();
+  if(window.innerWidth<768) document.getElementById('adSidebar').classList.remove('open');
+}
+
+function loadDash(){
+  const today=fmtDate(new Date());
+  const todayA=db.appointments.filter(a=>a.date===today);
+  const pend=db.appointments.filter(a=>a.status==='pending');
+  document.getElementById('st-pending').textContent=pend.length;
+  document.getElementById('st-today').textContent=todayA.length;
+  document.getElementById('st-approved').textContent=todayA.filter(a=>a.status==='approved').length;
+  document.getElementById('st-total').textContent=db.appointments.length;
+  const badge=document.getElementById('pendBadge');
+  badge.style.display=pend.length?'inline':'none'; badge.textContent=pend.length;
+  const recent=pend.sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,5);
+  const c=document.getElementById('dashRecent');
+  if(!recent.length){ c.innerHTML='<div class="empty"><i class="bi bi-calendar-check"></i>Bekleyen randevu yok 🎉</div>'; return; }
+  const ea=recent.map(a=>enrich(a));
+  c.innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>Müşteri</th><th>Tel</th><th>Hizmet</th><th>Tarih</th><th>Saat</th><th>İşlem</th></tr></thead><tbody>${ea.map(a=>`<tr>
+    <td><strong>${esc(a.customer_name)}</strong></td>
+    <td><a class="ph-link" href="https://wa.me/90${a.customer_phone.replace(/\D/g,'').replace(/^0/,'')}" target="_blank">📱 ${esc(a.customer_phone)}</a></td>
+    <td>${esc(a.service_name||'-')}</td><td>${fmtDateTR(a.date)}</td><td><strong>${a.time}</strong></td>
+    <td class="d-flex gap-1"><button class="btn-ap" onclick="openAp(${a.id})">✓ Onayla</button><button class="btn-rj" onclick="openRj(${a.id})">✗</button></td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
+
+function enrich(a){ const stf=db.staff.find(s=>s.id==a.staff_id); const svc=db.services.find(s=>s.id==a.service_id); return {...a,staff_name:stf?stf.name:null,service_name:svc?svc.name:null}; }
+
+function loadAppts(){
+  const status=document.getElementById('fStatus').value;
+  const date=document.getElementById('fDate').value;
+  let list=db.appointments.map(a=>enrich(a));
+  if(status) list=list.filter(a=>a.status===status);
+  if(date) list=list.filter(a=>a.date===date);
+  list.sort((a,b)=>b.date.localeCompare(a.date)||a.time.localeCompare(b.time));
+  const body=document.getElementById('apptsBody');
+  document.getElementById('apptsEmpty').style.display=list.length?'none':'block';
+  body.innerHTML=list.map(a=>`<tr>
+    <td><small class="text-muted">#${a.id}</small></td>
+    <td><strong>${esc(a.customer_name)}</strong></td>
+    <td><a class="ph-link" href="https://wa.me/90${a.customer_phone.replace(/\D/g,'').replace(/^0/,'')}" target="_blank">📱 ${esc(a.customer_phone)}</a></td>
+    <td>${esc(a.service_name||'-')}</td><td>${esc(a.staff_name||'Herhangi')}</td>
+    <td>${fmtDateTR(a.date)}</td><td><strong>${a.time}</strong></td>
+    <td><span class="bs ${stClass(a.status)}">${stLabel(a.status)}</span></td>
+    <td><div class="d-flex gap-1">
+      ${a.status==='pending'?`<button class="btn-ap" onclick="openAp(${a.id})">✓</button><button class="btn-rj" onclick="openRj(${a.id})">✗</button>`:''}
+      ${a.status==='approved'?`<button class="btn-wa" onclick="manualWA(${a.id})"><i class="bi bi-whatsapp"></i></button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+function loadToday(){
+  const today=fmtDate(new Date());
+  document.getElementById('todayLbl').textContent=fmtDateTR(today);
+  const list=db.appointments.filter(a=>a.date===today).map(a=>enrich(a)).sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById('todayEmpty').style.display=list.length?'none':'block';
+  document.getElementById('todayBody').innerHTML=list.map(a=>`<tr>
+    <td><strong>${a.time}</strong></td><td>${esc(a.customer_name)}</td>
+    <td><a class="ph-link" href="https://wa.me/90${a.customer_phone.replace(/\D/g,'').replace(/^0/,'')}" target="_blank">📱 ${esc(a.customer_phone)}</a></td>
+    <td>${esc(a.service_name||'-')}</td><td>${esc(a.staff_name||'-')}</td>
+    <td><span class="bs ${stClass(a.status)}">${stLabel(a.status)}</span></td>
+    <td>${a.status==='pending'?`<button class="btn-ap" onclick="openAp(${a.id})">✓ Onayla</button><button class="btn-rj ms-1" onclick="openRj(${a.id})">✗</button>`:''}</td>
+  </tr>`).join('');
+}
+
+function openAp(id){ currentApId=id; document.getElementById('apNote').value=''; const a=enrich(db.appointments.find(x=>x.id===id));
+  document.getElementById('apDetail').innerHTML=`<div class="alert alert-light"><strong>👤 ${esc(a.customer_name)}</strong><br>✂️ ${esc(a.service_name||'-')} | 📅 ${fmtDateTR(a.date)} | 🕐 ${a.time}</div>`;
+  new bootstrap.Modal(document.getElementById('apModal')).show(); }
+
+function confirmApprove(){
+  const a=db.appointments.find(x=>x.id===currentApId); if(!a) return;
+  a.status='approved'; a.admin_note=document.getElementById('apNote').value;
+  bootstrap.Modal.getInstance(document.getElementById('apModal')).hide();
+  saveDB();
+  const ea=enrich(a);
+  const msg=buildWAMsg(ea, a.admin_note||'');
+  const phone=a.customer_phone.replace(/\D/g,'').replace(/^0/,'');
+  const link=`https://wa.me/90${phone}?text=${encodeURIComponent(msg)}`;
+  toast('✅ Onaylandı!', 'success');
+  setTimeout(()=>{ if(confirm('WhatsApp mesajı göndermek ister misiniz?')) window.open(link,'_blank'); }, 400);
+  loadDash();
+  if(document.getElementById('sec-appts').classList.contains('active')) loadAppts();
+  if(document.getElementById('sec-today').classList.contains('active')) loadToday();
+}
+
+function openRj(id){ currentRjId=id; document.getElementById('rjNote').value=''; new bootstrap.Modal(document.getElementById('rjModal')).show(); }
+
+function confirmReject(){
+  const a=db.appointments.find(x=>x.id===currentRjId); if(!a) return;
+  a.status='rejected'; a.admin_note=document.getElementById('rjNote').value;
+  bootstrap.Modal.getInstance(document.getElementById('rjModal')).hide();
+  saveDB(); toast('Randevu reddedildi','warning');
+  loadDash();
+  if(document.getElementById('sec-appts').classList.contains('active')) loadAppts();
+  if(document.getElementById('sec-today').classList.contains('active')) loadToday();
+}
+
+function manualWA(id){ const a=enrich(db.appointments.find(x=>x.id===id)); const msg=buildWAMsg(a,''); const phone=a.customer_phone.replace(/\D/g,'').replace(/^0/,''); window.open(`https://wa.me/90${phone}?text=${encodeURIComponent(msg)}`,'_blank'); }
+
+function buildWAMsg(a, note){
+  const dt=new Date(a.date+'T00:00:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return `✅ Randevunuz Onaylandı!\n\nSayın ${a.customer_name},\n\n📅 ${dt}\n🕐 ${a.time}\n✂️ ${a.service_name||'Belirtilmedi'}\n👤 ${a.staff_name||'Berber'}\n\n📍 ${db.settings.shop_name}\n${db.settings.shop_address?'📌 '+db.settings.shop_address:''}\n${db.settings.shop_phone?'📞 '+db.settings.shop_phone:''}\n${note?'\n📝 Not: '+note:''}\n\nGörüşmek üzere! 💈`;
+}
+
+// Staff
+function loadStaff(){
+  document.getElementById('staffBody').innerHTML=db.staff.map(s=>`<tr>
+    <td>${s.id}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.title||'Berber')}</td>
+    <td><span class="bs ${s.active?'ba':'bc'}">${s.active?'Aktif':'Pasif'}</span></td>
+    <td><button class="btn btn-sm btn-outline-secondary me-1" onclick="editStaff(${s.id})">✏️</button>
+    <button class="btn btn-sm btn-outline-danger" onclick="delStaff(${s.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+function openStaffModal(){ document.getElementById('stfId').value=''; document.getElementById('stfName').value=''; document.getElementById('stfTitle').value='Berber'; document.getElementById('stfActive').value='1'; document.getElementById('stfModalT').textContent='Personel Ekle'; new bootstrap.Modal(document.getElementById('stfModal')).show(); }
+function editStaff(id){ const s=db.staff.find(x=>x.id===id); document.getElementById('stfId').value=id; document.getElementById('stfName').value=s.name; document.getElementById('stfTitle').value=s.title||'Berber'; document.getElementById('stfActive').value=s.active?'1':'0'; document.getElementById('stfModalT').textContent='Personeli Düzenle'; new bootstrap.Modal(document.getElementById('stfModal')).show(); }
+function saveStaff(){
+  const id=parseInt(document.getElementById('stfId').value);
+  const name=document.getElementById('stfName').value.trim();
+  if(!name){ toast('İsim gerekli','danger'); return; }
+  if(id){ const s=db.staff.find(x=>x.id===id); s.name=name; s.title=document.getElementById('stfTitle').value; s.active=document.getElementById('stfActive').value==='1'; }
+  else{ db.staff.push({id:db._nextId++,name,title:document.getElementById('stfTitle').value||'Berber',active:true}); }
+  saveDB(); bootstrap.Modal.getInstance(document.getElementById('stfModal')).hide(); loadStaff(); toast('Personel kaydedildi');
+}
+function delStaff(id){ if(!confirm('Pasife almak istiyor musunuz?')) return; db.staff.find(x=>x.id===id).active=false; saveDB(); loadStaff(); toast('Pasife alındı','warning'); }
+
+// Services
+function loadSvcs(){
+  document.getElementById('svcBody').innerHTML=db.services.map(s=>`<tr>
+    <td>${s.id}</td><td><strong>${esc(s.name)}</strong></td><td>${s.duration} dk</td><td>₺${s.price}</td>
+    <td><span class="bs ${s.active?'ba':'bc'}">${s.active?'Aktif':'Pasif'}</span></td>
+    <td><button class="btn btn-sm btn-outline-secondary me-1" onclick="editSvc(${s.id})">✏️</button>
+    <button class="btn btn-sm btn-outline-danger" onclick="delSvc(${s.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+function openSvcModal(){ document.getElementById('svcId').value=''; document.getElementById('svcName').value=''; document.getElementById('svcDur').value='30'; document.getElementById('svcPrc').value='0'; document.getElementById('svcActive').value='1'; document.getElementById('svcModalT').textContent='Hizmet Ekle'; new bootstrap.Modal(document.getElementById('svcModal')).show(); }
+function editSvc(id){ const s=db.services.find(x=>x.id===id); document.getElementById('svcId').value=id; document.getElementById('svcName').value=s.name; document.getElementById('svcDur').value=s.duration; document.getElementById('svcPrc').value=s.price; document.getElementById('svcActive').value=s.active?'1':'0'; document.getElementById('svcModalT').textContent='Hizmeti Düzenle'; new bootstrap.Modal(document.getElementById('svcModal')).show(); }
+function saveSvc(){
+  const id=parseInt(document.getElementById('svcId').value); const name=document.getElementById('svcName').value.trim();
+  if(!name){ toast('Hizmet adı gerekli','danger'); return; }
+  if(id){ const s=db.services.find(x=>x.id===id); s.name=name; s.duration=+document.getElementById('svcDur').value; s.price=+document.getElementById('svcPrc').value; s.active=document.getElementById('svcActive').value==='1'; }
+  else{ db.services.push({id:db._nextId++,name,duration:+document.getElementById('svcDur').value,price:+document.getElementById('svcPrc').value,active:true,sort_order:db._nextId}); }
+  saveDB(); bootstrap.Modal.getInstance(document.getElementById('svcModal')).hide(); loadSvcs(); toast('Hizmet kaydedildi');
+}
+function delSvc(id){ if(!confirm('Pasife almak istiyor musunuz?')) return; db.services.find(x=>x.id===id).active=false; saveDB(); loadSvcs(); toast('Pasife alındı','warning'); }
+
+// Hours
+function loadHours(){
+  document.getElementById('hoursBody').innerHTML=db.working_hours.map(h=>`<tr>
+    <td><strong>${DAYS_TR[h.day]}</strong></td>
+    <td><input type="time" class="form-control" id="op-${h.day}" value="${h.open}" style="width:120px" ${h.closed?'disabled':''}></td>
+    <td><input type="time" class="form-control" id="cl-${h.day}" value="${h.close}" style="width:120px" ${h.closed?'disabled':''}></td>
+    <td><label class="tgl"><input type="checkbox" id="cls-${h.day}" ${h.closed?'checked':''} onchange="toggleDay(${h.day})"><span class="tgl-sl"></span></label></td>
+  </tr>`).join('');
+}
+function toggleDay(d){ const c=document.getElementById('cls-'+d).checked; document.getElementById('op-'+d).disabled=c; document.getElementById('cl-'+d).disabled=c; }
+function saveHours(){
+  [0,1,2,3,4,5,6].forEach(d=>{ const h=db.working_hours.find(x=>x.day===d); h.open=document.getElementById('op-'+d).value||'09:00'; h.close=document.getElementById('cl-'+d).value||'19:00'; h.closed=document.getElementById('cls-'+d).checked; });
+  saveDB(); toast('Çalışma saatleri kaydedildi ✅');
+}
+
+// Settings
+function loadSettings(){
+  ['shop_name','shop_phone','shop_address','slot_duration','advance_booking_days'].forEach(k=>{ const el=document.getElementById('set-'+k); if(el) el.value=db.settings[k]||''; });
+}
+function saveSettings(){
+  ['shop_name','shop_phone','shop_address','slot_duration','advance_booking_days'].forEach(k=>{ const el=document.getElementById('set-'+k); if(el) db.settings[k]=el.value; });
+  saveDB(); document.getElementById('c-shopName').textContent=db.settings.shop_name; toast('Ayarlar kaydedildi ✅');
+}
+function changePass(){
+  const cur=document.getElementById('pw1').value, nw=document.getElementById('pw2').value, cf=document.getElementById('pw3').value;
+  if(cur!==db.settings.admin_password){ toast('Mevcut şifre hatalı','danger'); return; }
+  if(nw!==cf){ toast('Yeni şifreler eşleşmiyor','danger'); return; }
+  if(nw.length<4){ toast('Şifre çok kısa','danger'); return; }
+  db.settings.admin_password=nw; saveDB(); toast('Şifre güncellendi ✅'); ['pw1','pw2','pw3'].forEach(id=>document.getElementById(id).value='');
+}
+
+// Helpers
+function stLabel(s){ return {pending:'Bekliyor',approved:'Onaylı',rejected:'Reddedildi',cancelled:'İptal'}[s]||s; }
+function stClass(s){ return {pending:'bp',approved:'ba',rejected:'br',cancelled:'bc'}[s]||'bc'; }
+function fmtDateTR(ds){ const d=new Date(ds+'T00:00:00'); return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg,type='success'){
+  const id='t'+Date.now(); const colors={success:'#28a745',danger:'#dc3545',warning:'#e68000'};
+  document.getElementById('toastC').insertAdjacentHTML('beforeend',`<div id="${id}" style="background:${colors[type]||'#333'};color:#fff;padding:12px 20px;border-radius:10px;margin-bottom:8px;font-size:.9rem;box-shadow:0 4px 15px rgba(0,0,0,.2);animation:slideIn .3s ease">${msg}</div>`);
+  setTimeout(()=>{ const el=document.getElementById(id); if(el)el.remove(); },4000);
+}
+
+// Init
+initCustomer();
+</script>
+</body>
+</html>
